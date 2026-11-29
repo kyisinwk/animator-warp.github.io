@@ -1,0 +1,15 @@
+# Build and dev output
+build/
+public/
+
+# Course-tracking and course-provided files (kept out of this repo)
+*.zip
+.provenance/
+.provenance-manifest
+.server_logs/
+.vscode/
+Untitled
+AGENTS.md
+test/
+grading/
+grader.json
