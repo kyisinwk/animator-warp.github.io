@@ -5,6 +5,7 @@ import data
 import drawing
 import editor
 import errors
+import examples
 import gleam/float
 import gleam/int
 import gleam/list
@@ -71,6 +72,7 @@ pub type Msg {
   TogglePause
   Restart
   SelectDrawing(String)
+  ResetTemplate
   ResetWarp
 
   // Layout controls
@@ -217,6 +219,25 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         Error(Nil) -> #(model, effect.none())
       }
 
+    ResetTemplate ->
+      case list.key_find(examples.all, model.current_name) {
+        Ok(original) -> {
+          let next_drawings =
+            data.update_source(model.drawings, model.current_name, original)
+          let #(next_model, switch_eff) =
+            switch_to_drawing(
+              Model(..model, drawings: next_drawings),
+              model.current_name,
+              original,
+            )
+          #(
+            next_model,
+            effect.batch([switch_eff, save_library_effect(next_drawings)]),
+          )
+        }
+        Error(Nil) -> #(model, effect.none())
+      }
+
     // After each keystroke in the editor, evaluate user code, save it, and report errors.
     SetCode(text) -> {
       let changed = text != model.source
@@ -281,6 +302,10 @@ fn view_controls(model: Model) -> Element(Msg) {
     True -> "▶ Play"
     False -> "⏸ Pause"
   }
+  let can_reset_template = case list.key_find(examples.all, model.current_name) {
+    Ok(original) -> model.source != original
+    Error(Nil) -> False
+  }
   html.div([attr.class("controls-bar")], [
     html.div([attr.class("library-controls")], [
       html.select(
@@ -297,6 +322,15 @@ fn view_controls(model: Model) -> Element(Msg) {
             name,
           )
         }),
+      ),
+      html.button(
+        [
+          attr.class("icon-btn"),
+          attr.attribute("title", "Reset this template to its original code"),
+          attr.disabled(!can_reset_template),
+          event.on_click(ResetTemplate),
+        ],
+        [html.text("Reset code")],
       ),
     ]),
     html.div([attr.class("playback-buttons")], [

@@ -93,4 +93,39 @@ fn branch(p: Point, d: Point, level: Int, depth: Int) -> List(Path) {
 }
 ",
   ),
+  #(
+    "random_walk",
+    "fn draw(shape_slider: Int) -> List(Path) {
+  walk(Point(0, 0), 0, 100 + shape_slider * 2)
+}
+
+fn walk(p: Point, i: Int, n: Int) -> List(Path) {
+  case i == n {
+    True -> []
+    False -> {
+      let q = step(p, random(0, 4))
+      [Path(Line(p, q), i, i + 2, 2), ..walk(q, i + 1, n)]
+    }
+  }
+}
+
+// One segment of length 20 in a random direction: 0 is right, 1 down, 2 left, 3 up.
+fn step(p: Point, direction: Int) -> Point {
+  case direction == 0 {
+    True -> Point(p.x + 20, p.y)
+    False -> {
+      case direction == 1 {
+        True -> Point(p.x, p.y + 20)
+        False -> {
+          case direction == 2 {
+            True -> Point(p.x - 20, p.y)
+            False -> Point(p.x, p.y - 20)
+          }
+        }
+      }
+    }
+  }
+}
+",
+  ),
 ]
